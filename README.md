@@ -25,11 +25,13 @@ python -m pip install -r requirements.txt
 In VS Code, open the notebooks in `src/` and run their cells from top to bottom:
 
 1. `01_data_preparation.ipynb` validates and joins the HW10 NVD CSV files with
-   the HW7 KEV catalog. It writes the prepared dataset to
-   `data/processed/nvd_kev_2022_2024.csv`.
-2. `02_model_comparison.ipynb` trains on 2022-2023 and evaluates on 2024. It
-   compares majority-class and CVSS >= 9 baselines with logistic regression, a
-   decision tree, and a random forest.
+   the HW7 KEV catalog by CVE ID, filters on actual publication dates, and
+   summarizes class balance, missing-CVSS exclusions, and KEV rates by year.
+   It writes the prepared dataset to `data/processed/nvd_kev_2022_2024.csv`.
+2. `02_model_comparison.ipynb` explores CVSS distributions and technical
+   feature associations, then trains on 2022-2023 and evaluates on 2024. It
+   compares majority-class and CVSS baselines with tuned logistic regression,
+   decision tree, and random forest models.
 
 ## Preparing the NVD CSV inputs
 
@@ -47,16 +49,27 @@ The project notebooks expect `HW10/nvd_2022.csv`, `HW10/nvd_2023.csv`, and
 3. Run `src/01_data_preparation.ipynb`, then
    `src/02_model_comparison.ipynb`.
 
-Model selection uses 5-fold stratified cross-validation on the training data
-and average precision (PR-AUC). The classification threshold is based on
-out-of-fold training scores to approximate a 10% review capacity. Metrics,
-feature importance, and plots are displayed in the notebook outputs; no
-separate `results/` folder is needed.
+Model selection and hyperparameter tuning use 5-fold stratified
+cross-validation on the training data and average precision (PR-AUC). The
+classification threshold is based on out-of-fold training scores to
+approximate a 10% review capacity. The notebooks report class-aware metrics,
+Wilson intervals for observed rates, effect sizes, precision-recall and ROC
+curves, review-capacity comparisons, and permutation importance. Results and
+figures are displayed in the notebooks; no separate `results/` folder is
+needed.
 
 The models use CVSS score, attack vector, attack complexity, and user
 interaction. KEV fields, CVE identifiers, publication dates, severity labels,
-and descriptions are not model inputs. Record the KEV catalog snapshot date
-when reporting results.
+and descriptions are not model inputs. Record the KEV catalog download date in
+`KEV_SNAPSHOT_DATE` in the first notebook when reporting results. The supplied
+KEV CSV does not contain its download date; `dateAdded` is not a substitute.
+
+The KEV label is retrospective membership in the supplied catalog snapshot.
+Absence from that snapshot does not prove a CVE was never exploited, and older
+CVEs had more time to be added than newer ones. The 2024 holdout therefore
+evaluates later-year retrospective classification, not prediction of future
+attacks. CVEs without CVSS are excluded and their KEV rate is compared with the
+retained data to make the selection visible.
 
 ## Repository contents
 
